@@ -138,3 +138,4 @@ button.primary{background:var(--acc)!important;border-color:var(--acc)!important
 .back.other{margin-left:auto;font-size:.88rem;white-space:nowrap}
 .crumb{flex:1}
 .stu{display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--sub);margin:4px 0 6px}
+.srcfb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.srcfb span{font-size:.78rem;background:#eaf1fc;color:var(--acc);border-radius:4px;padding:1px 8px}

@@ -1,7 +1,7 @@
 /* ===== 記録（Googleスプレッドシート） =====
    LOG_URL に Apps Script の「ウェブアプリ」URL（…/exec）を貼ると記録が始まります。
    空のままでも学籍番号は入力しますが，記録は送られません。 */
-const LOG_URL = "https://script.google.com/macros/s/AKfycbywIAD7DD1ZdYQ2K4Uer7IobgJZaFTl2-44CnRNsd8GiOhNAohGNo9rg48cceJ4Zjwo/exec";
+const LOG_URL = "";
 const ID_DIGITS = 4;   // 学籍番号の桁数
 
 function getStudent() { return load("student") || ""; }
@@ -851,10 +851,11 @@ function buildDecks() {
   }));
   NEW_GRAMMAR.forEach(q => grammar.push(Object.assign({ type: "choice", key: "new-" + q.id, src: "類題" }, q)));
   NEW_ORDER.forEach(q => order.push(Object.assign({ type: "order", key: "new-" + q.id, src: "類題" }, q)));
-  NEW_WAEI.forEach(q => waei.push(Object.assign({ type: "text", key: "new-" + q.id, src: "類題", criteria: "ポイント：" + q.points }, q)));
+  NEW_WAEI.forEach(q => waei.push(Object.assign({ type: "text", key: "new-" + q.id, src: "類題", tag: q.points.replace(/<[^>]+>/g, "") }, q)));
   NEW_FREE.forEach(q => free.push(Object.assign({ type: "text", key: "new-" + q.id, src: "類題", expl: q.points, criteria: "", context: `<div class="inst">${q.intro}</div><div class="dlg">${q.dialog}</div>`, prompt: "空所（Ｘ），（Ｙ）にそれぞれ15語程度の英語を補いなさい。2文以上になってもかまいません。" }, q)));
   NEW_READING.forEach(s => reading.push({ id: s.id, title: s.title, past: false, passage: s.passage, fulltrans: s.fulltrans,
     items: s.items.map(q => Object.assign({ key: "new-" + q.id, src: `${s.title} ${q.label}`, criteria: q.points }, q)) }));
+  [grammar, order, waei].forEach(list => list.forEach(q => { if (PAST_TAGS[q.key]) q.tag = PAST_TAGS[q.key]; }));
   return [
     { id: "gram", sec: "第3問A", title: "文法・語法（4択）", items: grammar },
     { id: "order", sec: "第3問B", title: "並べかえ（整序英作文）", items: order },
@@ -863,6 +864,14 @@ function buildDecks() {
     { id: "free", sec: "第6問B", title: "条件つき英作文（15語程度）", items: free }
   ];
 }
+const PAST_TAGS = {
+  "2025-3A-a1": "remind A of B", "2025-3A-a2": "非制限用法 which", "2025-3A-a3": "try to do", "2025-3A-a4": "知覚動詞＋O＋過去分詞", "2025-3A-a5": "数えられない名詞・単複同形",
+  "2025-3B-b1": "受動態 be kept -ing", "2025-3B-b2": "have difficulty in -ing",
+  "2024-3A-a1": "命令文, or", "2024-3A-a2": "had better not", "2024-3A-a3": "belong to", "2024-3A-a4": "feel like -ing", "2024-3A-a5": "前置詞 in（経過）",
+  "2024-3B-b1": "How many times／tell O not to do", "2024-3B-b2": "so ～ that／take turns -ing",
+  "rv-r23a": "時・条件の副詞節", "rv-r23b": "間接疑問", "rv-r23c": "have O do", "rv-r23d": "間接疑問", "rv-r23e": "間接疑問", "rv-r24a": "so ～ that", "rv-r24b": "so ～ that／finish -ing",
+  "2025-6A-a1": "It is often said that ～", "2025-6A-a2": "間接疑問（where ＋ S ＋ V）", "2024-6A-a1": "I think ～ will", "2024-6A-a2": "The most important thing is to ～"
+};
 let DECKS = null;
 const deckById = id => DECKS.find(d => d.id === id);
 const wrongOf = id => load("wrong:" + id) || [];
@@ -946,11 +955,10 @@ function showDrillQ() {
   const prog = h("div", { class: "prog" }, `<span>${i + 1} / ${items.length}</span><div class="bar"><div style="width:${(i) / items.length * 100}%"></div></div>`);
   app.append(prog);
   if (set) {
-    const ps = h("details", { class: "pbox", open: "" }, `<summary>本文（${set.title}）</summary><div class="passage scrollbox">${set.passage}</div>`);
+    const ps = h("details", { class: "pbox", open: "" }, `<summary>本文</summary><div class="passage scrollbox">${set.passage}</div>`);
     app.append(ps);
   }
   const box = h("section", { class: "part dq" });
-  box.append(h("div", { class: "src" }, `${q.src}${q.tag ? `<span class="tag">${q.tag}</span>` : ""}`));
   if (q.context) box.append(h("div", { class: "ctxbox" }, q.context));
   box.append(h("div", { class: "inst" }, instFor(q)));
   if (q.prompt) box.append(h("div", { class: "prompt" }, q.prompt));
@@ -1069,7 +1077,7 @@ function judge(q, ans) {
   return false;
 }
 function feedbackHTML(q, ans) {
-  let html = "";
+  let html = `<div class="srcfb"><span>${q.src}</span>${q.tag ? `<span>ポイント：${q.tag}</span>` : ""}</div>`;
   if (q.type === "choice") html += `<div class="ans">正解：${NUM[q.answer]}　${q.image ? "" : q.options[q.answer - 1]}</div>`;
   else if (q.type === "slots") html += `<div class="ans">正解：` + q.slots.map((s, k) => `（${s}）${NUM[q.answer[k]]}${ans.v[k] === q.answer[k] ? "<i class='ok'>◯</i>" : "<i class='x'>×</i>"}`).join("　") + `</div>`;
   else if (q.type === "order") { const s = q.answer.slice(); if (!q.before || /[.!?]$/.test(q.before)) s[0] = cap(s[0]); html += `<div class="ans">正解：${q.before ? q.before + " " : ""}<b>${s.join(" ")}</b> ${q.after}</div>`; }

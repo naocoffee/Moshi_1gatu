@@ -1,7 +1,7 @@
 /* ===== 記録（Googleスプレッドシート） =====
    LOG_URL に Apps Script の「ウェブアプリ」URL（…/exec）を貼ると記録が始まります。
    空のままなら記録せずに動きます。 */
-const LOG_URL = "https://script.google.com/macros/s/AKfycbywIAD7DD1ZdYQ2K4Uer7IobgJZaFTl2-44CnRNsd8GiOhNAohGNo9rg48cceJ4Zjwo/exec";
+const LOG_URL = "";
 const ID_DIGITS = 4;   // 学籍番号の桁数
 
 function getStudent() { return load("student") || ""; }

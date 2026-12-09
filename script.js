@@ -1,7 +1,7 @@
 /* ===== 記録（Googleスプレッドシート） =====
    LOG_URL に Apps Script の「ウェブアプリ」URL（…/exec）を貼ると記録が始まります。
    空のままでも学籍番号は入力しますが，記録は送られません。 */
-const LOG_URL = "https://script.google.com/macros/s/AKfycbywIAD7DD1ZdYQ2K4Uer7IobgJZaFTl2-44CnRNsd8GiOhNAohGNo9rg48cceJ4Zjwo/exec";
+const LOG_URL = "";
 const ID_DIGITS = 4;   // 学籍番号の桁数
 
 function getStudent() { return load("student") || ""; }
@@ -18,7 +18,7 @@ function needStudent(go) {
   app.append(h("h1", {}, APP_TITLE));
   const box = h("section", { class: "part" });
   box.append(h("h2", {}, "学籍番号を入力してください"));
-  box.append(h("p", { class: "lead" }, `数字${ID_DIGITS}桁。練習の記録を先生が確認します。`));
+  box.append(h("p", { class: "lead" }, `数字半角${ID_DIGITS}桁`));
   const inp = h("input", { type: "text", inputmode: "numeric", class: "word", maxlength: String(ID_DIGITS * 2), placeholder: "例：" + "1234567890".slice(0, ID_DIGITS) });
   const msg = h("div", { class: "warn" });
   const ok = h("button", { class: "primary", onclick: () => {

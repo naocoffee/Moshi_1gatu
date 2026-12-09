@@ -137,3 +137,4 @@ button.primary{background:var(--acc)!important;border-color:var(--acc)!important
 .ritem small{display:block;color:var(--sub)}
 .back.other{margin-left:auto;font-size:.88rem;white-space:nowrap}
 .crumb{flex:1}
+.stu{display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--sub);margin:4px 0 6px}
